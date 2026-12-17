@@ -32,6 +32,7 @@ import subprocess
 import sys
 import traceback
 from dataclasses import dataclass
+from dotenv import load_dotenv
 
 from rdkit import Chem
 from rdkit.Chem import AllChem, rdMolDescriptors
@@ -47,7 +48,7 @@ __version__ = "0.2.0"
 # through $PATH) or absolute paths. Anything required but unset produces an
 # explicit error before any calculation starts.
 # =============================================================================
-
+load_dotenv()
 CONFIG = {
     # --- External programs -------------------------------------------------
     # Both are required. "orca" / "crest" work if they are already on $PATH.
