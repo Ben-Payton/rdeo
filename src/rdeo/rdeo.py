@@ -51,48 +51,51 @@ __version__ = "0.2.0"
 CONFIG = {
     # --- External programs -------------------------------------------------
     # Both are required. "orca" / "crest" work if they are already on $PATH.
-    "orca_binary": os.environ.get("orca_binary","orca"),
-    "crest_binary": os.environ.get("crest_binary","crest"),
-
+    "orca_binary": os.environ.get("orca_binary", "orca"),
+    "crest_binary": os.environ.get("crest_binary", "crest"),
     # --- Default optimization engine ---------------------------------------
     # One of: gxtb, gfn2, xtb2-alpb, uma, aimnet2, custom.
     # Override per run with --engine.
-    "engine": os.environ.get("engine","gxtb"),
-
+    "engine": os.environ.get("engine", "gxtb"),
     # --- Solvation ----------------------------------------------------------
     # Solvent used by the ALPB implicit model and, in the conformational
     # chaperone workflow (--nsolv > 0), by ORCA's SOLVATOR to pick the explicit
     # solvent molecule. Any solvent ORCA's ALPB model accepts works here.
-    "solvent": os.environ.get("solvent","water"),
-
+    "solvent": os.environ.get("solvent", "water"),
     # --- MLIP external-tool clients ----------------------------------------
     # ORCA's EXTOPT interface calls an external executable that returns the
     # energy and gradient. Set the path for whichever MLIP you intend to use;
     # the other may be left empty.
-    "uma_client": os.environ.get("uma_client",""),                 # e.g. "/home/you/uma_env/bin/oet_client"
-    "uma_params": os.environ.get("uma_params","-d cuda"),          # extra flags passed via Ext_Params
-
-    "aimnet2_client": os.environ.get("aimnet2_client",""),             # e.g. "/home/you/aimnet2_env/bin/oet_client"
-    "aimnet2_params": os.environ.get("aimnet2_params","-d cuda"),
-
+    "uma_client": os.environ.get(
+        "uma_client", ""
+    ),  # e.g. "/home/you/uma_env/bin/oet_client"
+    "uma_params": os.environ.get(
+        "uma_params", "-d cuda"
+    ),  # extra flags passed via Ext_Params
+    "aimnet2_client": os.environ.get(
+        "aimnet2_client", ""
+    ),  # e.g. "/home/you/aimnet2_env/bin/oet_client"
+    "aimnet2_params": os.environ.get("aimnet2_params", "-d cuda"),
     # --- Custom ORCA method ("--engine custom") -----------------------------
     # Any ORCA optimization works here; the rest of the workflow is unchanged.
-    "custom_keywords": os.environ.get("custom_keywords","! r2SCAN-3c Opt"),
-    "custom_blocks": os.environ.get("custom_blocks",""),              # optional extra %blocks, as a raw string
-
+    "custom_keywords": os.environ.get("custom_keywords", "! r2SCAN-3c Opt"),
+    "custom_blocks": os.environ.get(
+        "custom_blocks", ""
+    ),  # optional extra %blocks, as a raw string
     # --- Resource control ---------------------------------------------------
     # Threads are ORCA jobs run concurrently. Each job is given this many
     # OpenMP threads; leave at 1 unless you have cores to spare, otherwise
     # parallel xtb/MLIP jobs will oversubscribe the machine.
     # NOTE: g-XTB performs much better with 1 omp per job and many threads
-    "omp_threads_per_job": int(os.environ.get("omp_threads_per_job",1)),
-    "orca_nprocs": int(os.environ.get("orca_nprocs",1)),                 # %pal nprocs; >1 only for real ORCA methods
-
+    "omp_threads_per_job": int(os.environ.get("omp_threads_per_job", 1)),
+    "orca_nprocs": int(
+        os.environ.get("orca_nprocs", 1)
+    ),  # %pal nprocs; >1 only for real ORCA methods
     # --- Naming -------------------------------------------------------------
     # Long chemical names produce long paths, which ORCA and some filesystems
     # will not accept. Names longer than this fall back to mol_0001-style tags
     # (--rename applies that style to everything).
-    "max_name_length": int(os.environ.get("max_name_length",60)),
+    "max_name_length": int(os.environ.get("max_name_length", 60)),
 }
 
 # =============================================================================
@@ -100,9 +103,12 @@ CONFIG = {
 # =============================================================================
 
 
-def write_example_env(config_dict:dict):
-    with open(".env.rdeo_example","w") as env_file:
-        env_file.write("\n".join([f"{key}={value}"for key,value in config_dict.items()]))
+def write_example_env(config_dict: dict):
+    with open(".env.rdeo_example", "w") as env_file:
+        env_file.write(
+            "\n".join([f"{key}={value}" for key, value in config_dict.items()])
+        )
+
 
 class ConfigError(Exception):
     """Raised when the CONFIG block is incomplete or points at something missing."""
@@ -1078,7 +1084,9 @@ def build_parser():
         help="Write ORCA inputs and stop, without running anything",
     )
     parser.add_argument("--version", action="version", version=f"RDEO {__version__}")
-    parser.add_argument("--env", action="store_true",help="Generate example environment file.")
+    parser.add_argument(
+        "--env", action="store_true", help="Generate example environment file."
+    )
     return parser
 
 
@@ -1096,7 +1104,7 @@ def main():
         config[f"{engine_name}_params"] = args.client_params
     if args.solvent:
         config["solvent"] = args.solvent
-        
+
     if args.env:
         write_example_env(config)
 
